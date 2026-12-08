@@ -41,12 +41,6 @@
      // was installed.
 --- a/src-tauri/src/lib.rs
 +++ b/src-tauri/src/lib.rs
-@@ -764,7 +764,7 @@
-             // pointing at nothing. So an installed build repoints an existing entry at itself.
-             // Only an existing one: `is_enabled` is false after a Task Manager disable on Windows,
-             // and that choice is the user's.
+@@ -764 +764 @@
 -            if !tauri::is_dev() {
 +            if !tauri::is_dev() && std::env::var_os("SNAP").is_none() {
-                 use tauri_plugin_autostart::ManagerExt;
-                 let al = app.autolaunch();
-                 if al.is_enabled().unwrap_or(false) {
