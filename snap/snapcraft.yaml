@@ -7,11 +7,17 @@ summary: YouTube Music and local music with lyrics and gapless playback
 description: |
   LiMusic is a desktop music player with YouTube Music search, playlists,
   local music, gapless playback, synced lyrics, music videos, custom themes
-  and ListenBrainz scrobbling. Sign in to access your YouTube Music library.
+  and ListenBrainz scrobbling.
 
-  This strictly confined snap stores its own settings and music library.
-  Last.fm integration and launch at login are unavailable in this package.
-  Application updates are managed by the Snap Store.
+  **Getting started**
+
+  Open LiMusic from your application menu. Search for music, add music from
+  your home directory, or sign in to use your YouTube Music library.
+
+  **Access**
+
+  LiMusic can play music from your home directory. Last.fm and launch at login
+  are unavailable.
 license: GPL-3.0-or-later
 grade: stable
 confinement: strict
