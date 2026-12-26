@@ -1,6 +1,6 @@
 name: limusic
 base: core26
-version: '1.5.0'
+version: '2.0.0'
 title: LiMusic
 icon: snap/gui/limusic.png
 summary: YouTube Music and local music with lyrics and gapless playback
@@ -44,7 +44,7 @@ slots:
 
 apps:
   limusic:
-    command: bin/limusic-app
+    command: bin/limusic-native
     extensions: [gnome]
     slots:
       - mpris
@@ -60,14 +60,6 @@ apps:
       - unity7
 
 parts:
-  frontend-tools:
-    plugin: nil
-    build-snaps:
-      - node/22/stable
-    override-build: |
-      npm install --global --prefix "$CRAFT_PART_INSTALL" pnpm@10 @tauri-apps/cli@2.11.5
-    prime: ['-*']
-
   limusic:
     plugin: rust
     source: https://github.com/SimoHypers/limusic.git
@@ -75,37 +67,33 @@ parts:
     source-depth: 1
     rust-channel: stable
     rust-ignore-toolchain-file: true
-    after: [frontend-tools]
     build-environment:
-      - PATH: $CRAFT_STAGE/bin:$PATH
       - CARGO_BUILD_JOBS: $CRAFT_PARALLEL_BUILD_COUNT
-      - VITE_SNAP: '1'
     build-packages:
       - build-essential
       - clang
       - cmake
       - libclang-dev
       - libdbus-1-dev
+      - libfontconfig-dev
+      - libfreetype-dev
       - libmpv-dev
       - libssl-dev
-      - patch
+      - libwayland-dev
+      - libxkbcommon-x11-dev
       - pkg-config
     stage-packages:
-      - gstreamer1.0-libav
       - libmpv2
-    override-pull: |
-      craftctl default
-      patch -p1 < "$CRAFT_PROJECT_DIR/snap/local/strict-desktop.patch"
+      - libxkbcommon-x11-0
     override-build: |
-      pnpm --dir ui install --frozen-lockfile
-      pnpm --dir ui build
-      tauri build --no-bundle \
-        --config '{"build":{"beforeBuildCommand":""},"plugins":{"updater":{"endpoints":[]}}}' \
-        -- --locked
+      cargo build --release --locked -p limusic-login
+      (cd native && cargo build --release --locked)
 
-      install -Dm755 target/release/limusic-app "$CRAFT_PART_INSTALL/bin/limusic-app"
+      install -Dm755 target/release/limusic-native target/release/limusic-login \
+        -t "$CRAFT_PART_INSTALL/bin"
       install -Dm644 "$CRAFT_PROJECT_DIR/snap/gui/limusic.png" \
-        "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/256x256/apps/limusic-app.png"
-      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/usr/share/doc/limusic/LICENSE"
+        "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/256x256/apps/limusic-native.png"
+      install -Dm644 LICENSE THIRD-PARTY-NOTICES.md native/assets/LICENSE-HugeIcons.md \
+        native/assets/fonts/OFL-*.txt -t "$CRAFT_PART_INSTALL/usr/share/doc/limusic"
     prime:
       - -usr/share/man
